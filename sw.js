@@ -1,6 +1,10 @@
 // Offline-Speicher für die Website selbst (nicht für deine Bücher – die liegen in der App).
-const CACHE = 'pdf-leser-v1';
-const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'pdf-leser-v2';
+const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+  './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/supabase.js',
+  './fonts/instrument-sans-latin-400-normal.woff2', './fonts/instrument-sans-latin-500-normal.woff2',
+  './fonts/instrument-sans-latin-600-normal.woff2', './fonts/instrument-sans-latin-700-normal.woff2',
+  './fonts/newsreader-latin-500-normal.woff2', './fonts/newsreader-latin-600-normal.woff2', './fonts/newsreader-latin-500-italic.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

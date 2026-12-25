@@ -12,9 +12,16 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>PDF-Leser</title>
-<meta name="claude:search" content="Ein persönliches Bücherregal und PDF-Leser im Browser, der sich für jedes Dokument die Stelle merkt, an der man aufgehört hat. Man blättert mit Leertaste, Pfeiltasten, Tippen oder Wischen, setzt Lesezeichen an einzelnen Wörtern oder Sätzen, markiert Text farbig und schreibt Notizen. Regal mit Covern, Notizen-Übersicht mit Export und eine Lesestatistik mit Tagesziel und Serie. Ähnlich wie ein E-Reader, Kindle oder Apple Books für PDFs.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+<meta name="description" content="Ein persönliches Bücherregal und PDF-Leser im Browser, der sich für jedes Dokument die Stelle merkt, an der man aufgehört hat. Man blättert mit Leertaste, Pfeiltasten, Tippen oder Wischen, setzt Lesezeichen an einzelnen Wörtern oder Sätzen, markiert Text farbig und schreibt Notizen. Regal mit Covern, Notizen-Übersicht mit Export und eine Lesestatistik mit Tagesziel und Serie. Ähnlich wie ein E-Reader, Kindle oder Apple Books für PDFs.">
+<style>
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/instrument-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/instrument-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/newsreader-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/newsreader-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/newsreader-latin-500-italic.woff2) format("woff2")}
+</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#11161f);--ink:light-dark(#18213a,#e9ecf3);--mute:light-dark(#5b6378,#9ba4b8);--line:light-dark(#e3e1da,#262f42);--card:light-dark(#ffffff,#192132);--deep:#17203a;--deepink:#eef0f6;--acc:#f0684a;--acc2:light-dark(#c4432a,#ff9077);--stage:light-dark(#3d4356,#090c14);--sh:0 1px 2px #0002,0 10px 30px -12px #0005}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -58,6 +65,16 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @keyframes blink{50%{opacity:.35}}
 #syncMenu{position:absolute;right:0;top:50px;width:min(320px,86vw);background:var(--bg);color:var(--ink);border-radius:14px;padding:16px;box-shadow:0 16px 40px #0007;z-index:30;display:grid;gap:8px}
 #syncMenu p{margin:0;color:var(--mute);font-size:14px}
+.sheet{position:fixed;inset:0;background:#0009;z-index:65;display:grid;place-items:center;padding:16px}
+.sheet>div{position:relative;background:var(--bg);color:var(--ink);border-radius:18px;width:min(620px,100%);max-height:92vh;overflow:auto;padding:24px 24px 28px}
+.sheet h2{font-size:32px;margin-bottom:6px}.sheet h3{font:600 18px/1.3 "Instrument Sans",sans-serif;margin:22px 0 8px}
+.sheet .x{position:absolute;top:8px;right:8px;background:none;border:0;width:44px;height:44px;font-size:20px}
+.sheet .danger{color:var(--acc2)}
+.muted2{color:var(--mute);font-size:15px;margin:0}
+.stack{display:grid;gap:10px}
+.stack input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:16px}
+.usage .pbar{height:10px;margin-bottom:8px}
+.prose ul{padding-left:20px}.prose li{margin-bottom:8px}.prose p{margin:0 0 10px}
 #login{position:fixed;inset:0;z-index:70;background:var(--deep);color:var(--deepink);display:grid;place-items:center;padding:20px}
 #login form{width:min(400px,100%);display:grid;gap:12px}
 #login h1{font-size:40px}
@@ -81,7 +98,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <a href="#statistik" data-v="statistik" title="Lesezeit, Seiten pro Tag und Serie"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</a>
   </nav>
   <div class="syncw"><button class="syncb" id="syncBtn" title="Gemeinsamer Speicher"><svg class="i" viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.9-9.9A6 6 0 0117.7 7 4.5 4.5 0 0117.5 18z"/></svg><i id="syncDot"></i></button>
-    <div id="syncMenu" hidden><b id="syncTitle"></b><p id="syncText"></p><div class="row"><button class="btn" id="syncNow">Jetzt abgleichen</button><button class="btn" id="syncAuth"></button></div></div></div>
+    <div id="syncMenu" hidden><b id="syncTitle"></b><p id="syncText"></p><div class="row"><button class="btn" id="syncNow">Jetzt abgleichen</button><button class="btn" id="acctOpen">Konto &amp; Datenschutz</button><button class="btn" id="syncAuth"></button></div></div></div>
   <label class="btn pri" for="file" title="Ein oder mehrere PDFs ins Regal legen – sie landen im gerade geöffneten Ordner"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>PDF hinzufügen</span></label>
   <input id="file" type="file" accept="application/pdf,.pdf" multiple class="sr">
 </div></header>
@@ -449,6 +466,51 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </div>
 
 <div id="tip" role="tooltip"></div>
+<div id="acct" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="acT"><div>
+  <button class="x" data-close aria-label="Schließen">✕</button>
+  <h2 id="acT">Konto</h2>
+  <p class="muted2" id="acMail"></p>
+  <h3>Speicher</h3>
+  <div class="usage"><div class="pbar"><i id="acBar"></i></div><p id="acUse">Wird geladen …</p></div>
+  <h3>Passwort ändern</h3>
+  <form id="pwF" class="stack">
+    <input id="pw1" type="password" autocomplete="new-password" placeholder="Neues Passwort (mind. 8 Zeichen)" aria-label="Neues Passwort" minlength="8" required>
+    <input id="pw2" type="password" autocomplete="new-password" placeholder="Neues Passwort wiederholen" aria-label="Neues Passwort wiederholen" minlength="8" required>
+    <div class="row"><button class="btn dark" id="pwGo">Passwort speichern</button><span id="pwMsg" class="muted2"></span></div>
+  </form>
+  <h3>Datenschutz</h3>
+  <p class="muted2">Was mit deinen Daten passiert, steht im Datenschutzhinweis.</p>
+  <div class="row"><button class="btn" id="privOpen2">Datenschutzhinweis lesen</button><button class="btn" id="acOut">Abmelden</button></div>
+  <h3 class="danger">Konto löschen</h3>
+  <p class="muted2">Löscht dein Konto, alle hochgeladenen PDFs, Cover, Lesestände, Notizen, Ordner und deine Statistik endgültig. Das lässt sich nicht rückgängig machen.</p>
+  <button class="btn" id="acDel">Konto endgültig löschen</button>
+</div></div>
+<div id="privacy" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="prose">
+  <button class="x" data-close aria-label="Schließen">✕</button>
+  <h2 id="pvT">Datenschutzhinweis</h2>
+  <p>Der PDF-Leser ist ein privates Angebot für Freunde und Familie. Es gibt keine Werbung, kein Tracking und keine Analyse-Tools.</p>
+  <h3>Wer ist verantwortlich?</h3>
+  <p id="pvOwner"></p>
+  <h3>Welche Daten werden gespeichert – und wo?</h3>
+  <ul>
+    <li><b>Dein Konto:</b> E-Mail-Adresse und Passwort (nur verschlüsselt als Prüfwert gespeichert).</li>
+    <li><b>Deine Bücher und Leseinhalte:</b> hochgeladene PDFs, Cover, Lesestand, Lesezeichen, Markierungen, Notizen, Ordner und Lesestatistik.</li>
+    <li>Beides liegt bei <b>Supabase</b> (Supabase Inc., USA) in einem Rechenzentrum in <b>Irland</b> (EU). Supabase verarbeitet die Daten als Auftragsverarbeiter nach Art. 28 DSGVO. Weil Supabase ein US-Unternehmen ist, lässt sich ein Zugriff durch US-Behörden nicht völlig ausschließen.</li>
+    <li>Jede Person sieht nur ihre eigenen Daten. Die Betreiberin des Projekts könnte als Administratorin technisch auf gespeicherte Daten zugreifen, tut das aber nicht, außer du bittest ausdrücklich um Hilfe.</li>
+    <li><b>Aufruf der Website:</b> Die Seite liegt bei <b>GitHub Pages</b> (GitHub Inc., USA). GitHub speichert beim Aufruf deine IP-Adresse zu Sicherheitszwecken. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmteile werden von derselben Seite geladen – es gehen keine Daten an Google oder andere Dienste.</li>
+    <li><b>Auf deinem Gerät:</b> Anmeldung, Einstellungen und eine Kopie deiner Bücher werden im Browser gespeichert, damit du offline lesen kannst. Das ist für die Funktion nötig; ein Cookie-Banner braucht es dafür nicht.</li>
+    <li><b>Cover-Suche:</b> Nur wenn du „Bild auf Wikimedia suchen“ antippst, werden der Buchtitel und deine IP-Adresse an Wikimedia (Wikimedia Foundation, USA) gesendet.</li>
+  </ul>
+  <h3>Wozu und auf welcher Grundlage?</h3>
+  <p>Die Daten werden nur verwendet, damit du deine Bücher auf mehreren Geräten lesen kannst (Art. 6 Abs. 1 lit. b DSGVO – du nutzt den Dienst auf eigenen Wunsch). Sie werden nicht weitergegeben, verkauft oder ausgewertet.</p>
+  <h3>Wie lange?</h3>
+  <p>So lange du ein Konto hast. Mit „Konto löschen“ werden alle Daten sofort entfernt; Sicherungskopien bei Supabase verschwinden mit deren Löschfristen.</p>
+  <h3>Deine Rechte</h3>
+  <p>Du kannst Auskunft, Berichtigung, Löschung, Einschränkung und eine Kopie deiner Daten verlangen (Art. 15–20 DSGVO). Das meiste kannst du selbst: „Backup speichern“ unter Notizen exportiert deine Daten, „Konto löschen“ entfernt alles. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, in Bayern beim Bayerischen Landesamt für Datenschutzaufsicht (BayLDA).</p>
+  <h3>Urheberrecht</h3>
+  <p>Lade nur PDFs hoch, die du selbst nutzen darfst. Deine Dateien sind privat und werden mit niemandem geteilt.</p>
+  <p class="muted2">Stand: Dezember 2026</p>
+</div></div>
 <div id="login" hidden><form id="loginF">
   <svg viewBox="0 0 40 32" width="56" aria-hidden="true"><path d="M20 5C15 2 8 2 2 3.5v24c6-1.5 13-1.5 18 1.5 5-3 12-3 18-1.5v-24C32 2 25 2 20 5z" fill="#f4f1ea"/><path d="M28 1v11l3-2 3 2V1z" fill="#f0684a"/></svg>
   <h1>PDF-Leser</h1>
@@ -458,11 +520,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div class="err" id="lgErr"></div>
   <button class="btn pri" id="lgGo">Anmelden</button>
   <button type="button" class="skip" id="lgSkip">Ohne Anmeldung nur auf diesem Gerät lesen</button>
+  <button type="button" class="skip" id="privOpen">Datenschutzhinweis</button>
 </form></div>
 <div id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><form id="dlgF"><h3 id="dlgT"></h3><p id="dlgP"></p><input id="dlgIn" maxlength="80" aria-label="Name"><div class="row"><button class="btn pri" id="dlgOk">OK</button><button type="button" class="btn" id="dlgNo">Abbrechen</button></div></form></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="lib/pdf.worker.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="lib/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -668,7 +731,7 @@ $('wmRes').addEventListener('click',async e=>{const b=e.target.closest('[data-wm
     await putDoc(d);$('wmRes').innerHTML='';$('mMsg').textContent='Cover gesetzt.';fillModal();drawShelf()}catch(err){$('mMsg').textContent='Das Bild ließ sich nicht laden.'}});
 
 /* ===== Datei öffnen ===== */
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
 let addTo=null;
 $('file').addEventListener('change',async e=>{addTo=view==='regal'?folder:null;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
   if(fs.length===1)return openBlob(fs[0]);for(const f of fs)await addBlob(f);drawShelf()});
@@ -1011,6 +1074,7 @@ setInterval(()=>{if(view==='lesen'&&S.pdf&&!document.hidden&&Date.now()-S.lastAc
 /* ===== Tastatur ===== */
 document.addEventListener('keydown',e=>{
   if(!$('dlg').hidden){if(e.key==='Escape')closeDlg(null);return}
+  const shOpen=[...document.querySelectorAll('.sheet')].find(x=>!x.hidden);if(shOpen){if(e.key==='Escape')shOpen.hidden=true;return}
   if(!$('modal').hidden&&e.key==='Escape'){closeModal();return}
   if(view!=='lesen')return;
   const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
@@ -1142,8 +1206,40 @@ const Sync=(()=>{
     if(changed){if(view==='regal')drawShelf();if(view==='notizen')drawNotes();if(view==='statistik')drawStats();if(!$('modal').hidden)fillModal()}
     if(again){again=false;soon(300)}}
   function removed(d){if(!d||!uid)return;const g=LS.get(K('gone'),[]);g.push(d.id);LS.set(K('gone'),g);soon(500)}
+  /* Konto */
+  const fmtMB=b=>b>=1e9?(b/1e9).toFixed(2).replace('.',',')+' GB':Math.max(0,Math.round(b/1e6))+' MB';
+  async function usage(){const{data,error}=await sb.rpc('storage_usage');if(error)throw error;return data}
+  async function openAcct(){if(!uid)return;$('acct').hidden=false;$('acMail').textContent='Angemeldet als '+(C._mail||'');$('pwMsg').textContent='';
+    $('acUse').textContent='Wird geladen …';$('acBar').style.width='0%';
+    try{const u=await usage(),lim=1024**3,tot=u.total||0,mine=u.mine||0;$('acBar').style.width=Math.min(100,tot/lim*100)+'%';
+      $('acUse').textContent=`Du belegst ${fmtMB(mine)}. Zusammen mit allen anderen sind ${fmtMB(tot)} von 1 GB belegt (${Math.round(tot/lim*100)} %).`+(tot>lim*.85?' Es wird eng – nicht mehr benötigte Bücher entfernen.':'')}
+    catch(e){$('acUse').textContent=/storage_usage|function/i.test(e?.message||'')?'Speicheranzeige noch nicht eingerichtet (setup-2.sql in Supabase ausführen).':'Speicher konnte nicht geladen werden.'}}
+  $('acctOpen').onclick=()=>{$('syncMenu').hidden=true;openAcct()};
+  $('pwF').addEventListener('submit',async e=>{e.preventDefault();const a=$('pw1').value,b=$('pw2').value,m=$('pwMsg');
+    if(a.length<8){m.textContent='Mindestens 8 Zeichen.';return}if(a!==b){m.textContent='Die Passwörter stimmen nicht überein.';return}
+    $('pwGo').disabled=true;m.textContent='Speichere …';
+    try{const{error}=await sb.auth.updateUser({password:a});if(error)throw error;m.textContent='Neues Passwort gespeichert.';$('pw1').value='';$('pw2').value=''}
+    catch(err){m.textContent=/different|same/i.test(err.message||'')?'Das neue Passwort muss sich vom alten unterscheiden.':/weak|short/i.test(err.message||'')?'Das Passwort ist zu schwach.':'Ändern fehlgeschlagen: '+(err.message||'')}
+    $('pwGo').disabled=false});
+  $('acOut').onclick=async()=>{$('acct').hidden=true;await sb.auth.signOut();uid=null;setState('off')};
+  $('acDel').onclick=async()=>{const v=await ask('Konto wirklich löschen?','Alle Bücher, Notizen und Einstellungen in deinem Konto werden endgültig gelöscht. Tippe LÖSCHEN zur Bestätigung.','','Endgültig löschen');
+    if(v==null)return;if(v.trim().toUpperCase()!=='LÖSCHEN'){toast('Nicht gelöscht – Bestätigung fehlte');return}
+    toast('Konto wird gelöscht …');
+    try{const st=sb.storage.from(B);const{data:dirs}=await st.list(uid,{limit:1000});
+      for(const d of dirs||[]){const{data:fs}=await st.list(`${uid}/${d.name}`,{limit:100});const ps=(fs||[]).map(f=>`${uid}/${d.name}/${f.name}`);if(ps.length)await st.remove(ps)}
+      const{error}=await sb.rpc('delete_my_account');if(error)throw error;
+      await sb.auth.signOut().catch(()=>{});
+      for(const d of[...DOCS]){mem.delete(d.id);await tx('readwrite',s=>s.delete(d.id))}DOCS=[];
+      ['folders','stats','delFolders','foldersDirty','statsDirty','prefs'].forEach(k=>{try{localStorage.removeItem('pdfleser:'+k)}catch(e){}});
+      uid=null;$('acct').hidden=true;location.hash='regal';location.reload()}
+    catch(e){toast('Löschen fehlgeschlagen: '+(e?.message||'')+' – ist setup-2.sql ausgeführt?')}};
   return{init,soon,run,removed,fetchPdf,ready:()=>!!uid&&navigator.onLine}
 })();
+
+/* ===== Datenschutzhinweis ===== */
+{const C=window.LESER_CONFIG||{};$('pvOwner').textContent=C.ownerName||C.ownerContact?`${C.ownerName||''}${C.ownerName&&C.ownerContact?', ':''}${C.ownerContact||''}`:'Die Person, die dir den Zugang gegeben hat. Bei Fragen wende dich direkt an sie.';
+ const op=()=>{$('privacy').hidden=false};$('privOpen').onclick=op;$('privOpen2').onclick=op;
+ document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-close]'))sh.hidden=true}));}
 
 /* ===== Hinweise beim Überfahren ===== */
 const tip=$('tip');let tipEl=null,tipT;
