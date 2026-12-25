@@ -133,7 +133,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <a href="#statistik" data-v="statistik" title="Lesezeit, Seiten pro Tag und Serie"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</a>
   </nav>
   <div class="syncw"><button class="syncb" id="syncBtn" title="Gemeinsamer Speicher"><svg class="i" viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.9-9.9A6 6 0 0117.7 7 4.5 4.5 0 0117.5 18z"/></svg><i id="syncDot"></i></button>
-    <div id="syncMenu" hidden><b id="syncTitle"></b><p id="syncText"></p><div class="row"><button class="btn" id="syncNow">Jetzt abgleichen</button><button class="btn" id="acctOpen">Konto &amp; Datenschutz</button><button class="btn" id="syncAuth"></button></div></div></div>
+    <div id="syncMenu" hidden><b id="syncTitle"></b><p id="syncText"></p><div class="row"><button class="btn" id="syncNow">Jetzt abgleichen</button><button class="btn" id="frOpen">Freunde</button><button class="btn" id="acctOpen">Konto &amp; Datenschutz</button><button class="btn" id="syncAuth"></button></div></div></div>
   <label class="btn pri" id="addBtn" for="file" title="Ein oder mehrere PDFs ins Regal legen – sie landen im gerade geöffneten Ordner"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="bl">PDF hinzufügen</span></label>
   <input id="file" type="file" accept="application/pdf,.pdf" multiple class="sr">
 </div></header>
@@ -387,17 +387,25 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <p id="mAbout" style="margin:0 0 10px"></p>
     <div id="mProg" style="color:var(--mute);font-size:15px"></div>
     <div class="row" style="margin-top:14px"><button class="btn pri" id="mGo">Weiterlesen</button><button class="btn" id="mStart">Von vorn</button><button class="btn" id="mDone"></button></div>
+    <div id="mShare" hidden>
+      <div class="lbl">Teilen</div>
+      <div class="row" id="mShareList"></div>
+      <p class="muted2" id="mShareHint" style="font-size:13px;margin-top:6px"></p>
+    </div>
+    <p id="mFrom" class="muted2" hidden style="margin-top:14px"></p>
+    <div id="mEdit">
     <div class="lbl">Cover</div>
     <div class="row"><button class="btn" id="mCvWm" title="Freie Bilder passend zum Titel auf Wikimedia Commons suchen">Bild auf Wikimedia suchen</button><button class="btn" id="mCvPage" title="Die erste PDF-Seite als Cover verwenden">Erste Seite</button><button class="btn" id="mCvAi" title="Claude sucht das Werk und zeichnet ein passendes Cover">Cover von Claude gestalten</button><label class="btn" for="mCvFile">Eigenes Bild</label><input type="file" id="mCvFile" accept="image/*" class="sr"></div>
     <div id="mMsg" style="margin-top:8px"></div>
     <div id="wmRes"></div>
     <div class="src" id="mSrc"></div>
+    </div>
     <div class="lbl"><label for="mFolder">Ordner</label></div>
     <select id="mFolder"></select>
-    <div class="lbl"><label for="mTi">Titel</label></div>
+    <div id="mEdit2"><div class="lbl"><label for="mTi">Titel</label></div>
     <input id="mTi" class="ti">
     <div class="lbl"><label for="mAu">Autor</label></div>
-    <input id="mAu" class="ti">
+    <input id="mAu" class="ti"></div>
     <div class="row" style="margin-top:18px"><button class="btn hold" id="mDel" data-ms="1200" title="Gedrückt halten, um das Buch samt Notizen zu entfernen"><span class="bl">Gedrückt halten zum Entfernen</span></button></div>
   </div>
 </div></div>
@@ -453,6 +461,26 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #flash.show{opacity:1}
 #backOld{display:none;;min-height:40px;font-weight:600;box-shadow:0 6px 20px #0006}
 .info .pgi{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#scrub{margin-top:4px}
+#fmarks .fmk{position:absolute;top:-14px;transform:translateX(-50%);background:#fff;color:#18213a;border:0;border-radius:99px;font-size:11px;font-weight:700;padding:2px 7px;line-height:1.3;white-space:nowrap;box-shadow:0 2px 8px #0006;cursor:pointer;z-index:2}
+#fmarks .fmk::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-top-color:#fff;border-bottom:0}
+#fmarks .fmk.live{background:#7ed6a5}#fmarks .fmk.live::after{border-top-color:#7ed6a5}
+#liveChip{font-size:13px;font-weight:600;color:#7ed6a5;padding-left:6px}
+#bTogether{position:relative}#bTogether.on{background:#7ed6a533;color:#9ff0c3}
+.tdot{position:absolute;right:7px;top:8px;width:8px;height:8px;border-radius:50%;background:#7ed6a5;display:none}
+#bTogether.peer .tdot{display:block}
+.hl i.shared{background:none!important;outline:2px dashed var(--c,#7ed6a5);outline-offset:1px;opacity:.9;mix-blend-mode:normal}
+.badge{position:absolute;left:8px;bottom:10px;background:#fff;color:#18213a;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;display:flex;align-items:center;gap:4px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.badge svg{width:12px;height:12px;flex:none}
+.shchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.shchip[aria-pressed=true]{background:#7ed6a533;border-color:#2f9e6a;color:var(--ink)}
+.shchip[aria-pressed=true]::before{content:"✓";color:#2f9e6a}
+.fritem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fritem .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.fritem .who{flex:1;min-width:140px}.fritem .who small{display:block;color:var(--mute);font-size:13px}
+.fritem .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.mark .pub{min-height:32px;padding:2px 10px;font-size:13px}
+.mark .pub[aria-pressed=true]{background:#7ed6a533;border-color:#2f9e6a}
 #backChip{background:#ffffff1c;color:#fff;border:0;border-radius:99px;padding:0 12px;min-height:32px;font-size:13px;font-weight:600;transition:opacity .4s}
 #backChip.fade{opacity:0;pointer-events:none}
 .zctl{display:flex;align-items:center;gap:2px}
@@ -528,14 +556,15 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <button class="ib" id="bMode" title="Blättern / Scrollen (M)"></button>
     <button class="ib" id="bView" title="Ansicht: Farbe, Blättern/Scrollen, Doppelseite, Schärfe">Aa</button>
     <button class="ib hideS" id="bFull" title="Vollbild ein/aus (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="sr">Vollbild</span></button>
+    <button class="ib" id="bTogether" hidden title="Gemeinsam lesen: Habt ihr es beide an, seht ihr immer dieselbe Seite – zum Vorlesen oder Mitlesen"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5M15 14.5c2.6-.2 4.8 1.2 5.5 4.5"/></svg><i class="tdot" id="tDot"></i><span class="sr">Gemeinsam lesen</span></button>
     <button class="ib" id="bFocus" title="Fokusmodus: Leisten ausblenden (Z). Mitte der Seite antippen holt sie zurück"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg><span class="sr">Fokusmodus</span></button>
     <button class="ib hideS" id="bHelp" title="Alle Tastenkürzel (?)">?</button>
   </header>
   <div id="stage" tabindex="0" aria-label="PDF-Seite"><div id="pages"></div><div id="loading"><div class="pgskel"><i style="width:62%"></i><i></i><i></i><i style="width:84%"></i><i></i><i style="width:70%"></i><i></i><i style="width:46%"></i></div><span id="loadTxt">Lade …</span></div></div>
   <footer class="bot">
-    <div id="scrub" aria-label="Position im Dokument" title="Klicken, um an diese Stelle im Dokument zu springen. Helle Striche = Lesezeichen"><div class="tr"></div><div class="fl" id="fill"></div><div id="marks"></div></div>
+    <div id="scrub" aria-label="Position im Dokument" title="Klicken, um an diese Stelle im Dokument zu springen. Helle Striche = Lesezeichen"><div class="tr"></div><div class="fl" id="fill"></div><div id="marks"></div><div id="fmarks"></div></div>
     <div class="info">
-      <span class="pgi"><span>Seite <input id="pgIn" inputmode="numeric" aria-label="Seitenzahl" title="Seitenzahl eingeben und Enter drücken (G)"> von <span id="pgN"></span> · <span id="pct"></span></span><button id="backChip" hidden title="Zurück zur Stelle vor dem letzten Sprung (U)"></button></span>
+      <span class="pgi"><span>Seite <input id="pgIn" inputmode="numeric" aria-label="Seitenzahl" title="Seitenzahl eingeben und Enter drücken (G)"> von <span id="pgN"></span> · <span id="pct"></span></span><button id="backChip" hidden title="Zurück zur Stelle vor dem letzten Sprung (U)"></button><span id="liveChip" hidden></span></span>
       <span class="zctl">
         <button class="zb" id="fH" title="Ganze Seite einpassen – nach Höhe (W)"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="1"/><path d="M12 7v10M10 9l2-2 2 2M10 15l2 2 2-2"/></svg></button>
         <button class="zb" id="fW" title="An Breite anpassen (W)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 12h10M9 10l-2 2 2 2M15 10l2 2-2 2"/></svg></button>
@@ -605,6 +634,17 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <p class="muted2">Löscht dein Konto, alle hochgeladenen PDFs, Cover, Lesestände, Notizen, Ordner und deine Statistik endgültig. Das lässt sich nicht rückgängig machen.</p>
   <button class="btn hold danger" id="acDel" data-ms="2200" title="Gedrückt halten, um dein Konto endgültig zu löschen"><span class="bl">Gedrückt halten zum Löschen</span></button>
 </div></div>
+<div id="friends" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="frT"><div>
+  <button class="x" data-close aria-label="Schließen">✕</button>
+  <h2 id="frT">Freunde</h2>
+  <p class="muted2">Mit Freunden kannst du einzelne Bücher teilen, ihren Lesestand sehen und gemeinsam lesen. Freunde müssen ein Konto in diesem PDF-Leser haben.</p>
+  <h3>Dein Name</h3>
+  <form id="nameF" class="row"><input id="myName" class="ti" maxlength="40" placeholder="So sehen dich deine Freunde" aria-label="Dein Name" style="flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:16px"><button class="btn" id="nameGo"><span class="bl">Speichern</span></button></form>
+  <h3>Freund hinzufügen</h3>
+  <form id="frF" class="row"><input id="frMail" type="email" placeholder="E-Mail der Person" aria-label="E-Mail" required style="flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:16px"><button class="btn dark" id="frGo"><span class="bl">Anfrage senden</span></button></form>
+  <p class="muted2" id="frMsg" role="status" style="margin-top:6px;min-height:1.3em"></p>
+  <div id="frList"></div>
+</div></div>
 <div id="privacy" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="prose">
   <button class="x" data-close aria-label="Schließen">✕</button>
   <h2 id="pvT">Datenschutzhinweis</h2>
@@ -619,6 +659,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <li>Jede Person sieht nur ihre eigenen Daten. Die Betreiberin des Projekts könnte als Administratorin technisch auf gespeicherte Daten zugreifen, tut das aber nicht, außer du bittest ausdrücklich um Hilfe.</li>
     <li><b>Aufruf der Website:</b> Die Seite liegt bei <b>GitHub Pages</b> (GitHub Inc., USA). GitHub speichert beim Aufruf deine IP-Adresse zu Sicherheitszwecken. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmteile werden von derselben Seite geladen – es gehen keine Daten an Google oder andere Dienste.</li>
     <li><b>Auf deinem Gerät:</b> Anmeldung, Einstellungen und eine Kopie deiner Bücher werden im Browser gespeichert, damit du offline lesen kannst. Das ist für die Funktion nötig; ein Cookie-Banner braucht es dafür nicht.</li>
+    <li><b>Freunde &amp; Teilen:</b> Bestätigte Freunde sehen deinen Anzeigenamen und deine E-Mail-Adresse. Bei Büchern, die ihr euch teilt, sehen sie außerdem deine aktuelle Seite und die Markierungen, die du ausdrücklich teilst. Beim gemeinsamen Lesen wird deine Seite live an die Mitlesenden übertragen. Deine übrigen Bücher, Notizen und Markierungen bleiben privat.</li>
     <li><b>Cover-Suche:</b> Nur wenn du „Bild auf Wikimedia suchen“ antippst, werden der Buchtitel und deine IP-Adresse an Wikimedia (Wikimedia Foundation, USA) gesendet.</li>
   </ul>
   <h3>Wozu und auf welcher Grundlage?</h3>
@@ -673,6 +714,7 @@ let dl=null,sm=null,smWeb=false;
 
 /* ===== Cover ===== */
 const urls=new Map();
+let SHARES=new Map(),FRIENDS=[],FPOS=new Map(),FMARKS=[];
 function blobURL(key,b){if(!b)return null;if(urls.has(key))return urls.get(key);const u=URL.createObjectURL(b);urls.set(key,u);return u}
 const dispTitle=d=>d.title||d.name.replace(/\.pdf$/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim();
 function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
@@ -680,7 +722,9 @@ function coverHTML(d,withProg=true){
   let src=d.userCover?blobURL(d.id+':u:'+d.userCover.size,d.userCover):d.aiSvg?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(d.aiSvg):d.cover?blobURL(d.id+':c:'+d.cover.size,d.cover):null;
   const h=hue(dispTitle(d)),p=Math.round(d.page/d.pages*100);
   const inner=src?`<img src="${esc(src)}" alt="">`:d.coverPath&&!d.cover&&!d.aiSvg?'<div class="skel"></div>':`<div class="ph" style="background:linear-gradient(160deg,hsl(${h} 45% 38%),hsl(${(h+40)%360} 50% 22%))"><b>${esc(dispTitle(d))}</b><i></i></div>`;
-  return `<div class="cv">${inner}${d.done?'<span class="done">Gelesen</span>':''}${withProg&&!d.done&&d.page>1?`<div class="prog"><i style="width:${p}%"></i></div>`:''}</div>`}
+  const SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="9" cy="8" r="3"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9.5" r="2.5"/></svg>';
+  const badge=d.shared?`<span class="badge">${SV}von ${esc(d.shared.name||'Freund')}</span>`:(SHARES.get(d.id)||[]).length?`<span class="badge">${SV}geteilt</span>`:'';
+  return `<div class="cv">${inner}${badge}${d.done?'<span class="done">Gelesen</span>':''}${withProg&&!d.done&&d.page>1?`<div class="prog"><i style="width:${p}%"></i></div>`:''}</div>`}
 async function makePageCover(pdf){try{const p=await pdf.getPage(1),v0=p.getViewport({scale:1}),v=p.getViewport({scale:420/v0.width});
   const c=document.createElement('canvas');c.width=v.width|0;c.height=v.height|0;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
   await p.render({canvasContext:x,viewport:v}).promise;return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}catch(e){return null}}
@@ -697,8 +741,8 @@ function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='start';
   $('reader').hidden=v!=='lesen';
   ['start','regal','notizen','statistik'].forEach(n=>$('v-'+n).hidden=n!==v);
   if(v==='start')drawHome();if(v==='regal')drawShelf();if(v==='notizen')drawNotes();if(v==='statistik')drawStats();
-  if(v!=='lesen'){if(S.doc)putDoc(S.doc);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});closeSide();hideSel()}
-  else setTimeout(()=>{$('stage').focus();render()},30)}
+  if(v!=='lesen'){Live.leave();if(S.doc)putDoc(S.doc);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});closeSide();hideSel()}
+  else setTimeout(()=>{$('stage').focus();render();if(S.doc&&!Live.active())Live.forDoc(S.doc)},30)}
 addEventListener('hashchange',route);
 
 /* ===== Startseite ===== */
@@ -825,6 +869,12 @@ $('dlgNo').onclick=()=>closeDlg(null);$('dlg').addEventListener('click',e=>{if(e
 let mId=null;
 function openModal(id,from){const d=getD(id);if(!d)return;mId=id;$('modal').hidden=false;requestAnimationFrame(()=>popFrom($('modal').firstElementChild,from||null,innerWidth/2,innerHeight/2));$('wmRes').innerHTML='';$('mMsg').textContent='';$('mSrc').textContent='';fillModal();$('mGo').focus()}
 function fillModal(){const d=getD(mId);if(!d)return;
+  $('mEdit').hidden=$('mEdit2').hidden=!!d.shared;$('mFrom').hidden=!d.shared;if(d.shared)$('mFrom').textContent=`Geteilt von ${d.shared.name||'einem Freund'}. Du hast deinen eigenen Lesestand und eigene Notizen.`;
+  const canShare=!d.shared&&Sync.on()&&d.pdfPath;$('mShare').hidden=!Sync.on()||!!d.shared;
+  if(Sync.on()&&!d.shared){const on=new Set((SHARES.get(d.id)||[]).map(x=>x.id)),fr=FRIENDS.filter(f=>f.status==='accepted');
+    $('mShareList').innerHTML=!d.pdfPath?'<span class="muted2">Teilen geht, sobald das PDF hochgeladen ist (bis 50 MB).</span>':fr.length?fr.map(f=>`<button class="shchip" data-share="${esc(f.id)}" aria-pressed="${on.has(f.id)}" title="${on.has(f.id)?'Teilen beenden':'Mit '+esc(f.name)+' teilen'}">${esc(f.name||f.email)}</button>`).join(''):'<button class="btn" id="mFrAdd">Freunde hinzufügen</button>';
+    $('mShareHint').textContent=fr.length&&d.pdfPath?'Geteilte Bücher erscheinen im Regal deiner Freunde. Teile nur PDFs, die du weitergeben darfst – gekaufte E-Books in der Regel nicht.':'';
+    const fa=$('mFrAdd');if(fa)fa.onclick=()=>{closeModal();Friends.open()}}
   $('mCv').innerHTML=coverHTML(d,false);$('mT').textContent=dispTitle(d);$('mA').textContent=d.author||'';$('mAbout').textContent=d.about||'';$('mAbout').hidden=!d.about;
   $('mProg').textContent=`${d.done?'Gelesen · ':''}Seite ${d.page} von ${d.pages} · ${d.marks.length} Markierungen · zuletzt ${fmtAgo(d.updated)}${d.blob?'':d.pdfPath?' · liegt im Speicher, wird beim Öffnen geladen':' · Datei muss neu gewählt werden'}`;
   $('mGo').textContent=d.blob||d.pdfPath?(d.page>1?'Weiterlesen':'Lesen beginnen'):'Datei erneut wählen';$('mDone').textContent=d.done?'Als ungelesen markieren':'Als gelesen markieren';
@@ -842,7 +892,9 @@ $('mTi').onchange=async e=>{const d=getD(mId);d.title=e.target.value.trim();awai
 $('mAu').onchange=async e=>{const d=getD(mId);d.author=e.target.value.trim();await putDoc(d);drawShelf()};
 $('mCvPage').onclick=async()=>{const d=getD(mId);d.userCover=null;d.ucoverV=0;d.aiSvg=null;d.credit=null;await putDoc(d);fillModal();drawShelf()};
 $('mCvFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const d=getD(mId);d.userCover=f;d.ucoverV=Date.now();d.aiSvg=null;d.credit=null;await putDoc(d);fillModal();drawShelf()};
-holdBtn($('mDel'),async()=>{const d=getD(mId);if(!d)return;const t=dispTitle(d);await delDoc(mId);closeModal();drawShelf();toast(`„${t}“ entfernt`)});
+$('mShareList').addEventListener('click',async e=>{const b=e.target.closest('[data-share]');if(!b)return;const d=getD(mId),fid=b.dataset.share,on=b.getAttribute('aria-pressed')==='true';
+  b.disabled=true;try{await Sync.setShare(d,fid,!on);toast(on?'Teilen beendet':'Geteilt – erscheint im Regal deiner Freundin')}catch(err){toast('Teilen fehlgeschlagen: '+(err.message||''))}b.disabled=false;fillModal();drawShelf()});
+holdBtn($('mDel'),async()=>{const d=getD(mId);if(!d)return;const t=dispTitle(d);await Sync.beforeDelete(d);await delDoc(mId);closeModal();drawShelf();toast(`„${t}“ entfernt`)});
 $('mCvAi').onclick=async()=>{const d=getD(mId);if(!sm||!d)return;const btn=$('mCvAi'),msg=$('mMsg');btn.disabled=true;
   msg.textContent=smWeb?'Claude sucht nach dem Buch und gestaltet ein Cover …':'Claude gestaltet ein Cover …';$('mSrc').textContent='';
   const prompt=`Du gestaltest ein Buchcover als SVG für eine private Lese-App.
@@ -911,9 +963,9 @@ const drop=$('drop');
 document.addEventListener('drop',async e=>{if(view==='lesen')return;e.preventDefault();addTo=view==='regal'?folder:null;const fs=[...e.dataTransfer.files].filter(f=>/pdf$/i.test(f.name)||f.type=='application/pdf');
   if(fs.length)addFiles(fs)});
 
-async function ingest(blob,pdf){
-  const id=(pdf.fingerprints&&pdf.fingerprints[0])||blob.name+':'+blob.size;
-  let d=getD(id);
+async function ingest(blob,pdf,forced){
+  const id=forced?forced.id:(pdf.fingerprints&&pdf.fingerprints[0])||blob.name+':'+blob.size;
+  let d=forced||getD(id);
   if(!d){let lp=1;try{lp=+localStorage.getItem('pr:'+id)||1}catch(e){}d=norm({_owner:Sync.uid()||undefined,folder:addTo,id,name:blob.name,size:blob.size,pages:pdf.numPages,page:lp,added:Date.now(),marks:[],times:[]})}
   d.blob=blob;d.name=blob.name;d.pages=pdf.numPages;d.updated=Date.now();
   if(!d.metaTitle&&!d.metaAuthor){try{const {info}=await pdf.getMetadata();d.metaTitle=(info?.Title||'').trim();d.metaAuthor=(info?.Author||'').trim();
@@ -922,8 +974,8 @@ async function ingest(blob,pdf){
   if(!d.cover)d.cover=await makePageCover(pdf);
   await putDoc(d);return d}
 async function addBlob(f){try{const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const d=await ingest(f,pdf);pdf.destroy();return d}catch(e){return null}}
-async function openDoc(d){if(!d)return;if(d.blob)return openBlob(d.blob);
-  if(d.pdfPath&&Sync.ready()){showReaderLoading(dispTitle(d),'Lade aus deinem Speicher …');const b=await Sync.fetchPdf(d);if(b)return openBlob(b);$('loadTxt').textContent='Laden fehlgeschlagen – bist du online?';return}
+async function openDoc(d){if(!d)return;if(d.blob)return openBlob(d.blob,d);
+  if(d.pdfPath&&Sync.ready()){showReaderLoading(dispTitle(d),'Lade aus deinem Speicher …');const b=await Sync.fetchPdf(d);if(b)return openBlob(b,d);$('loadTxt').textContent='Laden fehlgeschlagen – bist du online?';return}
   $('file').click()}
 
 /* ===== Lesezustand ===== */
@@ -934,17 +986,18 @@ function showReaderLoading(title,txt){if(S.pdf){putDoc(S.doc);S.pdf.destroy();S.
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v==='lesen'?'page':'false'));
   $('reader').hidden=false;['start','regal','notizen','statistik'].forEach(n=>$('v-'+n).hidden=true)}
 function hideLoading(){const L=$('loading');if(L.hidden)return;L.classList.add('out');setTimeout(()=>{if(L.classList.contains('out')){L.hidden=true;L.classList.remove('out')}},260)}
-async function openBlob(blob){
+async function openBlob(blob,forced){Live.leave();
   showReaderLoading(blob.name||'','Lade …');
   try{
     const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
-    const d=await ingest(blob,pdf);
+    const d=await ingest(blob,pdf,forced&&forced.shared?forced:null);
     Object.assign(S,{sizes:null,pdf,doc:d,n:pdf.numPages,page:Math.min(Math.max(1,d.page),pdf.numPages),textCache:{},turnT:Date.now(),zoom:1,hist:[],toc:null});
     $('pgN').textContent=S.n;$('title').textContent=dispTitle(d);
     applyUI();await render();
     if(S.page>1)flash(`Weiter bei Seite ${S.page}`);
     $('stage').focus();loadToc();drawBack();
     if(S.openMark){const m=S.openMark;S.openMark=null;jumpMark(m)}
+    Live.forDoc(d);
   }catch(err){$('loadTxt').textContent='Diese Datei konnte nicht geöffnet werden.';console.error(err)}
 }
 
@@ -1028,7 +1081,8 @@ function contTrack(){if(S.mode!=='scroll'||!contW.length||S.trackLock||!S.doc)re
   if(lo+1!==S.page)setPage(lo+1);else saveSoon()}
 
 function drawHL(w){const hl=w.querySelector('.hl'),n=+w.dataset.p;if(!hl)return;
-  hl.innerHTML=S.doc.marks.filter(m=>m.p===n&&m.rects).map(m=>m.rects.map(([x,y,ww,hh])=>`<i class="${m.kind==='word'?'word':''}${S.pulse===m.id?' pulse':''}" style="left:${x*100}%;top:${y*100}%;width:${ww*100}%;height:${hh*100}%;background:${esc(m.color||'#ffd23f')}"></i>`).join('')+(m.kind==='word'?`<span class="flag" style="top:${m.rects[0][1]*100}%"></span>`:'')).join('')}
+  const shm=FMARKS.filter(m=>m.p===n&&m.rects).map(m=>m.rects.map(([x,y,ww,hh])=>`<i class="shared" style="left:${x*100}%;top:${y*100}%;width:${ww*100}%;height:${hh*100}%;--c:${esc(m.kind==='word'?'#f0684a':m.color||'#7ed6a5')}"></i>`).join('')).join('');
+  hl.innerHTML=shm+S.doc.marks.filter(m=>m.p===n&&m.rects).map(m=>m.rects.map(([x,y,ww,hh])=>`<i class="${m.kind==='word'?'word':''}${S.pulse===m.id?' pulse':''}" style="left:${x*100}%;top:${y*100}%;width:${ww*100}%;height:${hh*100}%;background:${esc(m.color||'#ffd23f')}"></i>`).join('')+(m.kind==='word'?`<span class="flag" style="top:${m.rects[0][1]*100}%"></span>`:'')).join('')}
 const redrawHL=()=>document.querySelectorAll('#pages .pg').forEach(drawHL);
 let rt,lastWH='';new ResizeObserver(()=>{const st=$('stage'),k=st.clientWidth+'x'+st.clientHeight;if(k===lastWH)return;lastWH=k;clearTimeout(rt);rt=setTimeout(render,160)}).observe($('stage'));
 
@@ -1040,7 +1094,7 @@ function setPage(p,opts={}){const k=p-S.page,dt=(Date.now()-S.turnT)/1000;
   if(k>0&&k<=2&&!opts.jump&&!opts.nostat){if(dt>4&&dt<600){S.doc.times.push(Math.round(dt/k));if(S.doc.times.length>40)S.doc.times.shift()}dayRec().p+=k;saveStats()}
   S.turnT=Date.now();S.lastAct=Date.now();S.page=p;S.doc.page=p;S.doc.updated=Date.now();S.doc.posT=Date.now();
   if(p===S.n&&!S.doc.done){S.doc.done=true;S.doc.posT=Date.now();flash('Geschafft – als gelesen markiert')}
-  saveSoon();drawBack();updateInfo()}
+  saveSoon();drawBack();updateInfo();Live.send()}
 function go(p,opts={}){
   if(!S.pdf)return;p=Math.min(Math.max(1,p),S.n);
   if(opts.jump&&p!==S.page){S.hist.push(S.page);if(S.hist.length>30)S.hist.shift()}
@@ -1064,7 +1118,7 @@ function spaceNext(backw){const st=$('stage'),room=st.scrollHeight-st.clientHeig
   if(S.keep){backw?prev():next();return}
   if(!backw){if(room>4&&st.scrollTop<room-4)st.scrollBy({top:d,behavior:'smooth'});else next()}
   else{if(room>4&&st.scrollTop>4)st.scrollBy({top:-d,behavior:'smooth'});else go(S.page-step(),{bottom:true})}}
-let scT;$('stage').addEventListener('scroll',()=>{hideSel();clearTimeout(scT);scT=setTimeout(()=>{if(!S.doc)return;
+let scT;$('stage').addEventListener('scroll',()=>{hideSel();Live.sendSoon();clearTimeout(scT);scT=setTimeout(()=>{if(!S.doc)return;
   if(S.mode==='scroll')contTrack();else{const st=$('stage'),r=st.scrollHeight-st.clientHeight;S.doc.scroll=r>4?st.scrollTop/r:0;S.doc.posT=Date.now();saveSoon()}},S.mode==='scroll'?80:300)},{passive:true});
 
 function updateInfo(){if(!S.doc)return;
@@ -1202,12 +1256,15 @@ function drawPane(){
     if(document.activeElement?.dataset?.note)return;
     const m=S.doc.marks;
     P.innerHTML=(m.length?'':'<p class="muted">Noch nichts markiert. Wähle Text auf der Seite aus, um ein Lesezeichen an genau dieser Stelle zu setzen oder ihn farbig zu markieren. B merkt sich die ganze Seite.</p>')+
-      m.map(x=>`<div class="mark"><div class="row"><span class="pg2">${KIND[x.kind]} · Seite ${x.p}</span><span class="row"><button class="btn" data-mgo="${x.id}">Hin</button><button class="btn" data-rm="${x.id}" aria-label="Entfernen">✕</button></span></div>${x.text?`<q data-mgo="${x.id}" style="--c:${esc(x.kind==='word'?'#f0684a':x.color)}">${esc(x.text.length>240?x.text.slice(0,240)+' …':x.text)}</q>`:''}<textarea id="note-${x.id}" data-note="${x.id}" placeholder="Notiz …" aria-label="Notiz">${esc(x.note)}</textarea></div>`).join('');
+      m.map(x=>`<div class="mark"><div class="row"><span class="pg2">${KIND[x.kind]} · Seite ${x.p}</span><span class="row">${Live.active()&&x.text?`<button class="btn pub" data-pub="${x.id}" aria-pressed="${!!x.pub}" title="Für Mitlesende sichtbar machen">${x.pub?'Geteilt':'Teilen'}</button>`:''}<button class="btn" data-mgo="${x.id}">Hin</button><button class="btn" data-rm="${x.id}" aria-label="Entfernen">✕</button></span></div>${x.text?`<q data-mgo="${x.id}" style="--c:${esc(x.kind==='word'?'#f0684a':x.color)}">${esc(x.text.length>240?x.text.slice(0,240)+' …':x.text)}</q>`:''}<textarea id="note-${x.id}" data-note="${x.id}" placeholder="Notiz …" aria-label="Notiz">${esc(x.note)}</textarea></div>`).join('')+
+      (FMARKS.length?'<h3 style="font:600 15px Instrument Sans,sans-serif;margin:18px 0 4px;color:var(--mute)">Von Mitlesenden geteilt</h3>'+FMARKS.map(x=>`<div class="mark"><span class="pg2">${esc(x._by)} · Seite ${x.p}</span>${x.text?`<q data-fgo="${x.p}" data-fy="${x.y??0}" style="--c:${esc(x.kind==='word'?'#f0684a':x.color||'#7ed6a5')}">${esc(x.text.length>240?x.text.slice(0,240)+' …':x.text)}</q>`:''}${x.note?`<div style="font-size:14px;white-space:pre-wrap">${esc(x.note)}</div>`:''}</div>`).join(''):'');
   }else{
     P.innerHTML=`<form class="sbox" id="sf"><input id="q" type="search" placeholder="Wort oder Satz" value="${esc(lastQ)}" aria-label="Suchbegriff"><button class="btn dark">Suchen</button></form><div id="sres">${hitsHTML()}</div>`;
     $('sf').addEventListener('submit',e=>{e.preventDefault();search($('q').value.trim())})}}
 function jumpMark(m){S.pulse=m.id;go(m.p,{jump:true,y:m.y??0});if(innerWidth<900)closeSide()}
-$('pane').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),mg=e.target.closest('[data-mgo]'),r=e.target.closest('[data-rm]');
+$('pane').addEventListener('click',e=>{const pb=e.target.closest('[data-pub]');if(pb){const m=S.doc.marks.find(x=>x.id===pb.dataset.pub);if(m){m.pub=!m.pub;m.u=Date.now();putDoc(S.doc);drawPane();flash(m.pub?'Für Mitlesende sichtbar':'Wieder privat')}return}
+  const fg=e.target.closest('[data-fgo]');if(fg){go(+fg.dataset.fgo,{jump:true,y:+fg.dataset.fy});if(innerWidth<900)closeSide();return}
+  const g=e.target.closest('[data-go]'),mg=e.target.closest('[data-mgo]'),r=e.target.closest('[data-rm]');
   if(g&&g.dataset.go){const h=g.closest('#sres');if(h)S.hit={p:+g.dataset.go,q:lastQ};go(+g.dataset.go,{jump:true});if(innerWidth<900)closeSide()}
   if(mg){const m=S.doc.marks.find(x=>x.id===mg.dataset.mgo);if(m)jumpMark(m)}
   if(r){(S.doc.delMarks=S.doc.delMarks||[]).push(r.dataset.rm);S.doc.marks=S.doc.marks.filter(x=>x.id!==r.dataset.rm);putDoc(S.doc);redrawHL();updateInfo();drawPane()}});
@@ -1387,6 +1444,7 @@ const Sync=(()=>{
   async function down(p){const{data,error}=await sb.storage.from(B).download(p);if(error)throw error;return data}
   async function files(){let changed=false;
     for(const d of DOCS){try{
+      if(d.shared)continue;
       if(d.blob&&!d.pdfPath){if(d.blob.size<=50*1024*1024){await up(path(d,'book.pdf'),d.blob,'application/pdf');d.pdfPath=path(d,'book.pdf');d.tooBig=false}else d.tooBig=true;await putDoc(d)}
       if(d.cover&&!d.coverPath){await up(path(d,'cover.jpg'),d.cover,'image/jpeg');d.coverPath=path(d,'cover.jpg');await putDoc(d)}
       if(d.userCover&&d.ucoverV&&d.ucoverUp!==d.ucoverV){await up(path(d,'ucover'),d.userCover);d.ucoverPath=path(d,'ucover');d.ucoverUp=d.ucoverV;d.ucoverDown=d.ucoverV;await putDoc(d)}
@@ -1404,7 +1462,7 @@ const Sync=(()=>{
   async function run(){if(!uid||!sb)return;if(busy){again=true;return}busy=true;clearTimeout(t);
     if(!navigator.onLine){setState('off');busy=false;return}
     setState('busy');let changed=false;
-    try{changed=await pullDocs()||changed;await pushDocs();changed=await syncKV()||changed;changed=await files()||changed;await pushDocs();
+    try{changed=await pullDocs()||changed;await pushDocs();changed=await syncKV()||changed;try{changed=await syncShares()||changed}catch(e){console.warn('shares',e)}changed=await files()||changed;await pushDocs();
       lastOkAt=Date.now();setState('ok')}
     catch(e){console.warn(e);const m=String(e?.message||e);
       setState(navigator.onLine?'err':'off',/fetch|network|Failed/i.test(m)?'Supabase nicht erreichbar. Ist das Projekt pausiert? Im Supabase-Dashboard „Restore project“ wählen.':/JWT|auth|token/i.test(m)?'Anmeldung abgelaufen – bitte neu anmelden.':m.slice(0,160))}
@@ -1412,6 +1470,30 @@ const Sync=(()=>{
     if(changed){if(view==='regal')drawShelf();if(view==='notizen')drawNotes();if(view==='statistik')drawStats();if(!$('modal').hidden)fillModal()}
     if(again){again=false;soon(300)}}
   function removed(d){if(!d||!uid)return;const g=LS.get(K('gone'),[]);g.push(d.id);LS.set(K('gone'),g);soon(500)}
+  /* Freunde & Teilen */
+  async function rpc(n,a){const{data,error}=await sb.rpc(n,a||{});if(error)throw error;return data}
+  async function syncShares(){let changed=false;
+    const[sw,ms,fr]=await Promise.all([rpc('shared_with_me'),rpc('my_shares'),rpc('my_friends')]);
+    const oldIn=FRIENDS.filter(f=>f.incoming).length;FRIENDS=fr||[];const newIn=FRIENDS.filter(f=>f.incoming);
+    if(newIn.length>oldIn&&!sessionStorage.getItem('frNote'+newIn.length)){try{sessionStorage.setItem('frNote'+newIn.length,1)}catch(e){}toast(`${newIn[0].name||newIn[0].email} möchte mit dir befreundet sein – Wolke → Freunde`)}
+    $('frOpen').textContent=newIn.length?`Freunde (${newIn.length})`:'Freunde';
+    const nm=new Map();for(const r of ms||[]){if(!nm.has(r.doc_id))nm.set(r.doc_id,[]);nm.get(r.doc_id).push({id:r.member_id,name:r.member_name})}
+    if(JSON.stringify([...nm])!==JSON.stringify([...SHARES]))changed=true;SHARES=nm;
+    const want=new Set();
+    for(const r of sw||[]){const lid='sh_'+r.owner_id.slice(0,8)+'_'+sid(r.doc_id);want.add(lid);const m=r.meta||{};let d=getD(lid);
+      const meta={name:m.name||'Buch.pdf',title:m.title||'',author:m.author||'',pages:m.pages||1,pdfPath:m.pdfPath||null,coverPath:m.coverPath||null,ucoverPath:m.ucoverPath||null,ucoverV:m.ucoverV||0,aiSvg:m.aiSvg||null,about:m.about||'',credit:m.credit||null};
+      const sh={owner:r.owner_id,doc:r.doc_id,name:r.owner_name||''};
+      if(!d){d=norm({id:lid,_owner:uid,shared:sh,...meta,page:1,added:Date.now(),marks:[],times:[]});await putDoc(d);changed=true;continue}
+      const cur=JSON.stringify([d.shared,d.name,d.title,d.author,d.pages,d.pdfPath,d.coverPath,d.ucoverPath,d.ucoverV,d.aiSvg,d.about]);
+      Object.assign(d,meta,{shared:sh});if(JSON.stringify([d.shared,d.name,d.title,d.author,d.pages,d.pdfPath,d.coverPath,d.ucoverPath,d.ucoverV,d.aiSvg,d.about])!==cur){if(meta.ucoverV!==d.ucoverDown)d.userCover=null;await putDoc(d);changed=true}}
+    for(const d of DOCS.filter(d=>d.shared&&!want.has(d.id))){if(S.doc?.id===d.id)continue;await delDoc(d.id);changed=true}
+    if(S.doc&&view==='lesen'){if(Live.active())await Live.refresh();else if(S.doc.shared||(SHARES.get(S.doc.id)||[]).length)Live.forDoc(S.doc)}
+    return changed}
+  async function setShare(d,memberId,on){if(on){const{error}=await sb.from('shares').insert({owner_id:uid,doc_id:d.id,member_id:memberId});if(error)throw error}
+    else{const{error}=await sb.from('shares').delete().match({owner_id:uid,doc_id:d.id,member_id:memberId});if(error)throw error}
+    await pushDocs();await syncShares();if(S.doc?.id===d.id)Live.forDoc(d)}
+  async function beforeDelete(d){if(!uid)return;try{if(d.shared)await sb.from('shares').delete().match({owner_id:d.shared.owner,doc_id:d.shared.doc,member_id:uid});
+    else if((SHARES.get(d.id)||[]).length)await sb.from('shares').delete().match({owner_id:uid,doc_id:d.id})}catch(e){}}
   /* Konto */
   const fmtMB=b=>b>=1e9?(b/1e9).toFixed(2).replace('.',',')+' GB':Math.max(0,Math.round(b/1e6))+' MB';
   async function usage(){const{data,error}=await sb.rpc('storage_usage');if(error)throw error;return data}
@@ -1435,7 +1517,77 @@ const Sync=(()=>{
       await sb.auth.signOut().catch(()=>{});
       await wipeAccount();uid=null;$('acct').hidden=true;location.hash='start';location.reload()}
     catch(e){toast('Löschen fehlgeschlagen: '+(e?.message||''))}});
-  return{init,soon,run,removed,fetchPdf,uploadPdf,logout,ready:()=>!!uid&&navigator.onLine,on:()=>!!uid,canLogin:()=>ok,needsLogin:()=>ok&&!uid&&!LS.get('skipLogin',0),uid:()=>uid}
+  return{init,soon,run,removed,fetchPdf,uploadPdf,logout,ready:()=>!!uid&&navigator.onLine,on:()=>!!uid,canLogin:()=>ok,needsLogin:()=>ok&&!uid&&!LS.get('skipLogin',0),uid:()=>uid,client:()=>sb,rpc,setShare,beforeDelete,syncShares,mail:()=>C._mail}
+})();
+
+/* ===== Gemeinsam lesen (live) ===== */
+const Live=(()=>{let ch=null,key=null,owner=null,doc=null,lastSend=0,sendT=null,follow=false,peers=new Map();
+  const myName=()=>(FRIENDS.me||Sync.mail()||'Ich').split('@')[0];
+  function active(){return!!key}
+  function forDoc(d){leave();if(!Sync.on()||!d)return;
+    if(d.shared){owner=d.shared.owner;doc=d.shared.doc}else if((SHARES.get(d.id)||[]).length){owner=Sync.uid();doc=d.id}else{draw();return}
+    key=`book:${owner}:${doc}`;S.together=false;$('bTogether').hidden=false;$('bTogether').classList.remove('on','peer');join();refresh()}
+  async function join(){const sb=Sync.client();if(!sb)return;try{const{data}=await sb.auth.getSession();if(data?.session)await sb.realtime.setAuth(data.session.access_token)}catch(e){}
+    const k=key;ch=sb.channel(k,{config:{private:true,broadcast:{self:false},presence:{key:Sync.uid()}}});
+    ch.on('broadcast',{event:'pos'},({payload:m})=>{if(k!==key||!m||m.u===Sync.uid())return;FPOS.set(m.u,{name:m.n,page:m.p,scroll:m.s,g:m.g,live:true,t:Date.now()});draw();
+        if(S.together&&m.g&&m.p&&(m.p!==S.page||Math.abs((S.doc.scroll||0)-(m.s||0))>.03))followTo(m)})
+      .on('presence',{event:'sync'},()=>{if(k!==key)return;peers=new Map();const st=ch.presenceState();for(const id in st){if(id!==Sync.uid())peers.set(id,st[id][0]||{})}
+        for(const[id,v]of FPOS)v.live=peers.has(id);draw()})
+      .subscribe(async status=>{if(status==='SUBSCRIBED'&&k===key){try{await ch.track({n:myName(),g:!!S.together})}catch(e){}send(true)}})}
+  function leave(){if(ch){try{Sync.client().removeChannel(ch)}catch(e){}}ch=null;key=null;owner=null;doc=null;FPOS=new Map();FMARKS=[];peers=new Map();S.together=false;
+    const b=$('bTogether');if(b){b.hidden=true;b.classList.remove('on','peer')}draw()}
+  async function refresh(){if(!key)return;const k=key;try{const rows=await Sync.rpc('share_info',{p_owner:owner,p_doc:doc});if(k!==key)return;
+      const fm=[];for(const r of rows||[]){const v=FPOS.get(r.user_id);if(!v||!v.live||(r.pos_t||0)>v.t)FPOS.set(r.user_id,{...(v||{}),name:r.name,page:r.page||1,live:v?.live||false,t:r.pos_t||0});
+        (r.marks||[]).forEach(m=>fm.push({...m,_by:r.name}))}
+      FMARKS=fm;draw();redrawHL()}catch(e){console.warn('share_info',e)}}
+  function payload(){return{u:Sync.uid(),n:myName(),p:S.page,s:+(S.doc?.scroll||0).toFixed(3),g:!!S.together}}
+  function send(force){if(!ch||!key||S.remote)return;const now=Date.now();if(!force&&now-lastSend<250){sendSoon();return}lastSend=now;
+    try{ch.send({type:'broadcast',event:'pos',payload:payload()})}catch(e){}}
+  function sendSoon(){if(!ch)return;clearTimeout(sendT);sendT=setTimeout(()=>send(true),300)}
+  function followTo(m){S.remote=true;const st=$('stage');
+    if(m.p!==S.page){S.doc.scroll=m.s||0;S.scrollTo=null;go(m.p,{nostat:true});}
+    setTimeout(()=>{const r=st.scrollHeight-st.clientHeight;if(S.mode!=='scroll'&&r>4)st.scrollTop=(m.s||0)*r;setTimeout(()=>S.remote=false,350)},S.mode==='scroll'?50:400)}
+  function toggle(){S.together=!S.together;const b=$('bTogether');b.classList.toggle('on',S.together);
+    try{ch&&ch.track({n:myName(),g:S.together})}catch(e){}
+    if(S.together){const lead=[...FPOS.values()].filter(v=>v.live&&v.g).sort((a,b)=>b.t-a.t)[0];
+      if(lead){followTo({p:lead.page,s:lead.scroll});flash(`Gemeinsam mit ${lead.name} – ihr seht dieselbe Seite`)}else{flash('Gemeinsam lesen an – sobald deine Freundin es auch anschaltet, seht ihr dieselbe Seite');}}
+    else flash('Gemeinsam lesen aus');send(true);draw()}
+  function draw(){const box=$('fmarks');if(!box)return;const n=S.n||1;
+    box.innerHTML=key?[...FPOS.entries()].filter(([,v])=>v.page).map(([id,v])=>`<button class="fmk${v.live?' live':''}" data-fp="${v.page}" style="left:${n>1?(v.page-1)/(n-1)*100:0}%" title="${esc(v.name)} ist auf Seite ${v.page}${v.live?' (gerade online)':''} – antippen zum Hinspringen">${esc((v.name||'?').slice(0,12))}</button>`).join(''):'';
+    const live=[...FPOS.values()].filter(v=>v.live),g=live.filter(v=>v.g);
+    const lc=$('liveChip');lc.hidden=!live.length;lc.textContent=g.length?`● ${g.map(v=>v.name).join(', ')} liest gemeinsam`:live.length?`● ${live.map(v=>v.name).join(', ')} online`:'';
+    $('bTogether').classList.toggle('peer',g.length>0)}
+  $('fmarks').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;e.stopPropagation();go(+b.dataset.fp,{jump:true})});
+  $('bTogether').onclick=toggle;
+  return{forDoc,leave,refresh,send,sendSoon,active,draw}
+})();
+
+/* ===== Freunde ===== */
+const Friends=(()=>{
+  const col=s=>`hsl(${hue(s||'?')} 45% 45%)`;
+  async function load(){try{await Sync.syncShares()}catch(e){}
+    try{const{data}=await Sync.client().from('profiles').select('name').eq('id',Sync.uid()).maybeSingle();FRIENDS.me=data?.name||'';$('myName').value=FRIENDS.me}catch(e){}
+    draw()}
+  function draw(){const inc=FRIENDS.filter(f=>f.incoming),acc=FRIENDS.filter(f=>f.status==='accepted'),out=FRIENDS.filter(f=>f.status==='pending'&&!f.incoming);
+    const item=(f,btns,sub)=>`<div class="fritem"><span class="av" style="background:${col(f.name||f.email)}">${esc((f.name||f.email||'?')[0].toUpperCase())}</span><span class="who"><b>${esc(f.name||f.email)}</b><small>${esc(sub)}</small></span>${btns}</div>`;
+    const shared=id=>[...SHARES.entries()].filter(([,a])=>a.some(x=>x.id===id)).length;
+    $('frList').innerHTML=(inc.length?'<h3>Anfragen an dich</h3>'+inc.map(f=>item(f,`<button class="btn pri" data-acc="${esc(f.id)}">Annehmen</button><button class="btn" data-dec="${esc(f.id)}">Ablehnen</button>`,f.email)).join(''):'')+
+      '<h3>Deine Freunde</h3>'+(acc.length?acc.map(f=>{const n=shared(f.id);return item(f,`<button class="btn" data-rem="${esc(f.id)}" title="Freundschaft beenden – geteilte Bücher werden nicht mehr geteilt">Entfernen</button>`,f.email+(n?` · ${n} geteilte${n===1?'s Buch':' Bücher'}`:''))}).join(''):'<p class="muted2">Noch keine Freunde. Schick oben eine Anfrage.</p>')+
+      (out.length?'<h3>Wartet auf Antwort</h3>'+out.map(f=>item(f,`<button class="btn" data-dec="${esc(f.id)}">Zurückziehen</button>`,f.email)).join(''):'')}
+  function open(){$('friends').hidden=false;popFrom($('friends').firstElementChild,null,innerWidth/2,innerHeight/2);$('frMsg').textContent='';draw();load()}
+  $('frOpen').onclick=()=>{$('syncMenu').hidden=true;open()};
+  $('frF').addEventListener('submit',async e=>{e.preventDefault();const b=$('frGo'),m=$('frMsg');Prog.start(b,'Sende …');
+    try{const r=await Sync.rpc('friend_request',{p_email:$('frMail').value});const t={sent:'Anfrage gesendet. Sobald sie annimmt, könnt ihr Bücher teilen.',accepted:'Ihr seid jetzt befreundet.',already:'Ihr seid schon befreundet.',pending:'Die Anfrage läuft schon.',self:'Das ist deine eigene Adresse.',not_found:'Zu dieser E-Mail gibt es kein Konto in diesem PDF-Leser.'}[r]||r;
+      m.textContent=t;Prog.done(b,r==='sent'||r==='accepted'?'Gesendet':'Anfrage senden',r==='sent'||r==='accepted',1200);if(r==='sent'||r==='accepted')$('frMail').value='';await load()}
+    catch(err){Prog.done(b,'Anfrage senden',false,10);m.textContent='Das hat nicht geklappt: '+(err.message||'')}});
+  $('nameF').addEventListener('submit',async e=>{e.preventDefault();const b=$('nameGo'),v=$('myName').value.trim().slice(0,40);if(!v)return;Prog.start(b,'Speichere …');
+    const{error}=await Sync.client().from('profiles').update({name:v}).eq('id',Sync.uid());if(!error)FRIENDS.me=v;Prog.done(b,error?'Fehler':'Gespeichert',!error)});
+  $('frList').addEventListener('click',async e=>{const a=e.target.closest('[data-acc]'),d=e.target.closest('[data-dec]'),r=e.target.closest('[data-rem]');
+    try{if(a){await Sync.rpc('friend_respond',{p_other:a.dataset.acc,p_accept:true});toast('Freundschaft angenommen')}
+      if(d){await Sync.rpc('friend_respond',{p_other:d.dataset.dec,p_accept:false})}
+      if(r){const f=FRIENDS.find(x=>x.id===r.dataset.rem);if(!await ask(`${f?.name||'Freund'} entfernen?`,'Bücher, die ihr euch geteilt habt, werden dann nicht mehr geteilt.',null,'Entfernen'))return;await Sync.rpc('friend_remove',{p_other:r.dataset.rem})}
+      await load();if(view==='regal')drawShelf()}catch(err){toast('Das hat nicht geklappt: '+(err.message||''))}});
+  return{open,load}
 })();
 
 /* ===== Datenschutzhinweis ===== */
